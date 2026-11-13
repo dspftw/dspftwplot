@@ -2,11 +2,11 @@ from ipywidgets import interact
 from ipywidgets.widgets import IntSlider
 
 import matplotlib.pyplot as plt
-import numpy as np
+from numpy import arange, isrealobj
 
 from .exceptions import DSPFTWPlottingException
 
-def plot_func_slider(*args, **kwargs) -> plt.Figure:
+def plot_func_slider(*args, **kwargs) -> None:
     '''
     Plot the input function, displaying one plot per input sets.
 
@@ -34,20 +34,23 @@ def plot_func_slider(*args, **kwargs) -> plt.Figure:
     sliders_dict = {}
     sliders_keys = []    # must be in same order as defined so I'm saving the keys without using .keys()
 
-    for i, tval in enumerate(t):
-        sliders_key = f"in{i}_idx"
+    for idx, tval in enumerate(t):
+        sliders_key = f"in{idx}_idx"
         sliders_dict[sliders_key] = IntSlider(value=0, min=0, max=len(tval)-1, step=1)
         sliders_keys.append(sliders_key)
 
     def plot_funct(*args1, **kwargs1):
         fig = plt.gcf()
-        args1 = [tval[sliders_dict[sliders_keys[i]].value] for i, tval in enumerate(t)]
+        args1 = [
+            tval[sliders_dict[sliders_keys[idx]].value]
+            for idx, tval in enumerate(t)
+        ]
         kwargs1 = f(*args1)
         data = kwargs1
 
-        if np.isrealobj(data):
+        if isrealobj(data):
             y = data
-            x = np.arange(len(y))
+            x = arange(len(y))
         else:
             x = data.real
             y = data.imag
@@ -66,7 +69,7 @@ def plot_func_slider(*args, **kwargs) -> plt.Figure:
     interact(plot_funct, **sliders_dict)
 
 
-def plotfs(*args, **kwargs) -> plt.Figure:
+def plotfs(*args, **kwargs) -> None:
     '''
     An alias of plot_func_slider().
     '''

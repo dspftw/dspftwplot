@@ -4,7 +4,7 @@ from numpy import ndarray
 
 import matplotlib.pyplot as plt
 
-def plot_complex(*args, **kwargs):
+def plot_complex(*args, **kwargs) -> None:
     '''
     Plots complex data in the complex plane.
 
@@ -13,8 +13,13 @@ def plot_complex(*args, **kwargs):
     args: array_like
         The complex arrays to plot
     kwargs: dict
-        Parameters passed through to plt.Figure.scatter().
+        Parameters passed through to plt.plot().
 
+    Notes
+    -----
+    In a Python script, call matplotlib.pyplot.show() after this
+    function to display the plot. In Jupyter notebooks, plots
+    generally display automatically.
     '''
     plotargs = []
 
@@ -28,7 +33,7 @@ def plot_complex(*args, **kwargs):
     plt.plot(*plotargs, **kwargs)
 
 
-def plotc(*args, **kwargs):
+def plotc(*args, **kwargs) -> None:
     '''
     An alias of plot_complex().
     '''

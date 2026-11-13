@@ -1,9 +1,10 @@
-import numpy as np
+from numpy import all as np_all
+from numpy import arange, ceil, isfinite, log2, ndarray, sqrt
 from matplotlib import pyplot as plt
 
-from dspftw import decimal_convert_to_base, vector_power
+from dspftw import vector_power
 
-def constellation_plot(constellation: np.array, binary_mode: int=0, scale: int=100):
+def constellation_plot(constellation: ndarray, binary_mode: int=0, scale: int=100) -> ndarray:
     """
     Plots symbol numbers at corresponding constellation points
 
@@ -38,46 +39,46 @@ def constellation_plot(constellation: np.array, binary_mode: int=0, scale: int=1
     if scale < 0:
         raise ValueError("constellation_plot scale must be nonnegative")
 
+    # Reject NaN and infinite constellation values
+    if not np_all(isfinite(con)):
+        raise ValueError(
+            "constellation_plot constellation must contain only finite values"
+        )
+
+    # Check power before plotting
+    power = vector_power(con)
+
+    if power == 0:
+        raise ValueError("constellation_plot cannot normalize a zero power constellation")
+
     # Number of bits per symbol
-    bps = np.ceil(np.log2(con_size)).astype(int)
+    bps = ceil(log2(con_size)).astype(int)
 
     # Plotting logic
     plt.suptitle(f"Scatterplot of {con_size}-point constellation")
     size = 1
 
-    for k in np.arange(0, con_size):
+    for k in arange(0, con_size):
         # Determine plot scale
 
         # Decimal Mode
         if binary_mode == 0:
-            # Number of decimal digits in k
-            if k == 0:
-                ndigit = 1
-            else:
-                ndigit = np.floor(np.log10(k))+1
-            size = scale * ndigit
             txt = f"${k}$"
+            size = scale * len(str(k))
 
         # Binary Mode
-        elif binary_mode == 1:
+        else: # elif binary_mode == 1:
             size = scale * bps
-            tmp = decimal_convert_to_base(k, 2, bps).flatten()
-            # Convert binary array to string
-            txt = "$"
-
-            for idx in np.arange(0, bps):
-                txt = f"{txt}{tmp[idx]}"
-
-            txt = f"{txt}$"
+            txt = f"${k:0{bps}b}$"
 
         plt.scatter(con[k].real, con[k].imag, s=size, marker=txt, c='k')
 
     plt.show()
 
     # Return power normalized constellation
-    return (con/np.sqrt(vector_power(con))).flatten()
+    return (con / sqrt(power)).flatten()
 
-def conplot(*args, **kwargs) -> np.array:
+def conplot(*args, **kwargs) -> ndarray:
     '''
     Alias for constellation_plot.
     '''

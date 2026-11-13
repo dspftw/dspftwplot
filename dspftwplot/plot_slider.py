@@ -4,15 +4,15 @@ from ipywidgets import interact
 from ipywidgets.widgets import IntSlider
 
 import matplotlib.pyplot as plt
-import numpy as np
+from numpy import arange, isrealobj
 
 from .exceptions import DSPFTWPlottingException
 
-def plot_slider(*args, **kwargs) -> plt.Figure:
+def plot_slider(*args, **kwargs) -> None:
     '''
     Plot the input, displaying one plot per column and giving a slider to change
     which column is being displayed.  The type of plot used depends on the inputs.
-    
+
     Parameters
     ----------
     args: real or complex ndarray(s) and possibly a str
@@ -28,9 +28,16 @@ def plot_slider(*args, **kwargs) -> plt.Figure:
         where X and Y have the same size
     kwargs: dict
         Parameters passed through to plt.Figure.plot()
-        
+
         If Y is complex and given alone then this will be plotted in the 2D plane.
         If Y is complex and X is given then X must be real and this is plotted in 3D.
+
+    Notes
+    -----
+    This function uses ipywidgets to display an interactive slider
+    and is intended for use in a Jupyter notebook with widget support.
+    It is not designed to provide an interactive slider in an
+    ordinary Python script.
     '''
 
     # Check to make sure the inputs have the same number of columns
@@ -39,15 +46,17 @@ def plot_slider(*args, **kwargs) -> plt.Figure:
     str_idx = []
     frmt_str = "-"
 
-    for k, arg in enumerate(args):
+    for idx, arg in enumerate(args):
         if type(arg) is not str:
             if len(arg.shape) != 2:
-                raise DSPFTWPlottingException(f"Input array {k} (argument {arg}) is not a 2D input array")
+                raise DSPFTWPlottingException(
+                    f"Input array {idx} (argument {arg}) is not a 2D input array"
+                )
             num_cols.append(arg.shape[1])
-            data_idx.append(k)
+            data_idx.append(idx)
         else:
             frmt_str = arg
-            str_idx.append(k)
+            str_idx.append(idx)
 
     # Check that all the number of columns are the same
     if len(set(num_cols)) > 1:
@@ -60,8 +69,8 @@ def plot_slider(*args, **kwargs) -> plt.Figure:
     def plot_funct(col_num):
         fig = plt.gcf()
         if num_inputs == 1:
-            if np.isrealobj(args[0]):
-                x = np.arange(args[0].shape[0])
+            if isrealobj(args[0]):
+                x = arange(args[0].shape[0])
                 y = args[0][:, col_num]
                 z = None
             else:
@@ -69,7 +78,7 @@ def plot_slider(*args, **kwargs) -> plt.Figure:
                 y = args[0][:, col_num].imag
                 z = None
         else:
-            if np.isrealobj(args[1]):
+            if isrealobj(args[1]):
                 x = args[0][:, col_num]
                 y = args[1][:, col_num]
                 z = None
@@ -98,7 +107,7 @@ def plot_slider(*args, **kwargs) -> plt.Figure:
 
 
 
-def plots(*args, **kwargs) -> plt.Figure:
+def plots(*args, **kwargs) -> None:
     '''
     An alias of plot_slider().
     '''
